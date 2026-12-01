@@ -22,3 +22,6 @@ build/
 # 本地草稿
 docs/
 publish/
+
+# 构建产物
+*.zip
