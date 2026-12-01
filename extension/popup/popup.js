@@ -27,9 +27,30 @@ function initSessionFetch() {
       renderAuthorizedState(response.data);
       showState('authorized');
     } else {
-      showState('unauthorized');
+      const code = response && response.error;
+      // 网络不通和未登录是两码事，不能都显示"请先登录"
+      if (code === 'NETWORK_UNREACHABLE' || code === 'NETWORK_TIMEOUT') {
+        showNetworkError(code);
+      } else {
+        showState('unauthorized');
+      }
     }
   });
+}
+
+/**
+ * 网络不通时的界面：告诉用户是代理问题，不是账号问题
+ */
+function showNetworkError(code) {
+  const desc = document.querySelector('#state-unauthorized .state-desc');
+  const title = document.querySelector('#state-unauthorized .state-title');
+  if (title) title.textContent = '连不上 chatgpt.com';
+  if (desc) {
+    desc.innerHTML = code === 'NETWORK_TIMEOUT'
+      ? '请求超时。浏览器扩展的网络请求不走系统代理，<br>需要在代理软件里开启 <b>TUN 模式</b>（虚拟网卡），<br>或让 chatgpt.com 走直连规则。'
+      : '浏览器扩展的网络请求不走系统代理，<br>需要在代理软件里开启 <b>TUN 模式</b>（虚拟网卡），<br>或让 chatgpt.com 走直连规则。';
+  }
+  showState('unauthorized');
 }
 
 /**

@@ -97,16 +97,33 @@ function decodeJwtPayload(token) {
  * 跨域请求 ChatGPT Session 接口。
  * manifest 里声明了 https://chatgpt.com/* 的 host_permissions，
  * Service Worker 因此不受同源策略限制。
+ *
+ * 网络不通时会抛 TypeError: Failed to fetch —— 这在墙内是常态，
+ * 必须和"未登录"区分开，否则用户看到的是误导性的"请先登录"。
  */
 async function fetchChatGPTSession() {
-  const response = await fetch('https://chatgpt.com/api/auth/session', {
-    method: 'GET',
-    headers: {
-      'Cache-Control': 'no-cache',
-      'Pragma': 'no-cache'
-    },
-    credentials: 'include'
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  let response;
+  try {
+    response = await fetch('https://chatgpt.com/api/auth/session', {
+      method: 'GET',
+      headers: {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
+      },
+      credentials: 'include',
+      signal: controller.signal
+    });
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      throw new Error('NETWORK_TIMEOUT');
+    }
+    throw new Error('NETWORK_UNREACHABLE');
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (response.status === 401 || response.status === 403) {
     throw new Error('UNAUTHORIZED');
