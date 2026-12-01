@@ -688,6 +688,12 @@ details summary {
   font-weight: 600;
 }
 
+/* 状态：告警样式 */
+.text-danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 /* 页脚样式 */
 .app-footer {
   margin-top: auto;
