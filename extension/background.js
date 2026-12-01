@@ -145,10 +145,17 @@ async function fetchChatGPTSession() {
     data.expires = new Date(claims.exp * 1000).toISOString();
   }
 
-  // 挂上会话 Cookie 作为 refresh_token 载体
+  // 会话 Cookie 作为 refresh_token 载体。
+  // 注意：/api/auth/session 自己就会返回 sessionToken，
+  // 所以接口的值优先，Cookie 只作为兜底 —— 否则 Cookie 读不到时
+  // 会把接口给的好值冲成 null。
   const cookie = await readSessionCookie();
-  data.sessionToken = cookie ? cookie.value : null;
-  data.sessionTokenName = cookie ? cookie.name : null;
+  if (!data.sessionToken) {
+    data.sessionToken = cookie ? cookie.value : null;
+    data.sessionTokenName = cookie ? cookie.name : null;
+  } else {
+    data.sessionTokenName = '__Secure-next-auth.session-token (接口返回)';
+  }
 
   // 兜底：从 accessToken 的 claims 里补齐账号信息
   if (!data.account) data.account = {};
