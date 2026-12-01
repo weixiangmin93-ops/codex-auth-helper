@@ -5,6 +5,11 @@
 
 纯本地 Chrome 扩展，不上传、不联网（除了读你自己的 ChatGPT 会话），无需服务器。
 
+
+> 仓库: https://github.com/weixiangmin93-ops/codex-auth-helper  
+> 落地页: https://weixiangmin93-ops.github.io/codex-auth-helper/  
+> 直接下载: https://github.com/weixiangmin93-ops/codex-auth-helper/releases/latest
+
 ---
 
 ## 它到底在干什么
